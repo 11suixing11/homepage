@@ -13,10 +13,9 @@ interface Props {
 	lang?: string;
 	setOGTypeArticle?: boolean;
 	headings?: MarkdownHeading[];
-	landing?: boolean;
 }
 
-const { title, description, lang, setOGTypeArticle, headings = [], landing = false } = Astro.props;
+const { title, description, lang, setOGTypeArticle, headings = [] } = Astro.props;
 const showToc = siteConfig.toc.enable && headings.length > 0;
 ---
 
@@ -24,7 +23,7 @@ const showToc = siteConfig.toc.enable && headings.length > 0;
 	<slot name="head" slot="head" />
 	<a class="skip-link" href="#swup-container">跳到正文</a>
 	<Navbar />
-	<main id="swup-container" class:list={["site-main transition-swup-fade", landing ? "site-landing" : "site-shell", { "site-reader": showToc }]} tabindex="-1">
+	<main id="swup-container" class:list={["site-main site-shell transition-swup-fade", { "site-reader": showToc }]} tabindex="-1">
 		<div class="site-main-content"><slot /></div>
 		{showToc && (
 			<aside class="reader-toc" aria-label="文章目录">
@@ -52,17 +51,12 @@ const showToc = siteConfig.toc.enable && headings.length > 0;
 	}
 	.skip-link:focus { transform: none; }
 	.site-main-content { min-width: 0; }
-	.site-reader { max-width: 65rem; }
+	.site-reader .site-main-content { max-width: 44rem; margin-inline: auto; width: 100%; }
 	.reader-toc { display: none; }
 
 	@media (min-width: 960px) {
-		.site-reader {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) 14rem;
-			gap: clamp(1.5rem, 4vw, 3rem);
-		}
 		.reader-toc { display: block; position: sticky; top: 2rem; align-self: start; min-width: 0; }
-		.reader-toc p { font-size: 0.875rem; font-weight: 700; margin: 0.35rem 0 0.55rem 0.5rem; }
+		.reader-toc p { font-size: 0.9375rem; font-weight: 700; margin: 0.25rem 0 1rem; }
 		#toc-inner-wrapper { max-height: calc(100vh - 5rem); overflow-y: auto; mask-image: none; }
 		#toc { display: block; position: relative; }
 	}

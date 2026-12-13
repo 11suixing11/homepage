@@ -5,6 +5,8 @@ export interface FeaturedProject {
 	description: string;
 	stack: readonly string[];
 	icon: string;
+	pixel: "calendar" | "board" | "terminal";
+	note: string;
 	color: "mint" | "lavender" | "sand";
 	repo: string;
 	primary: { label: string; href: string };
@@ -19,6 +21,8 @@ export const featuredProjects: readonly FeaturedProject[] = [
 			"把学习通、雨课堂等平台上的作业和测验汇总到本地，按课程和截止时间查看待办。",
 		stack: ["C# / .NET", "WPF", "SQLite"],
 		icon: "fa6-solid:list-check",
+		pixel: "calendar",
+		note: "study-task-hub-sync",
 		color: "mint",
 		repo: repository("study-task-hub"),
 		primary: {
@@ -32,6 +36,8 @@ export const featuredProjects: readonly FeaturedProject[] = [
 			"打开浏览器就能写画的本地白板。支持可编辑模板、离线使用，以及图片和 JSON 导出。",
 		stack: ["TypeScript", "React", "Canvas"],
 		icon: "fa6-solid:pen-ruler",
+		pixel: "board",
+		note: "mindnotes-local-first",
 		color: "lavender",
 		repo: repository("mindnotes-pro"),
 		primary: {
@@ -45,9 +51,11 @@ export const featuredProjects: readonly FeaturedProject[] = [
 			"基于 Hydro OJ 的在线评测与训练站，提供分阶段练习、提交记录、错题复盘和赛事日历。",
 		stack: ["Hydro OJ", "JavaScript"],
 		icon: "fa6-solid:terminal",
+		pixel: "terminal",
+		note: "dfacm-training",
 		color: "sand",
 		repo: repository("dfacm-oj"),
-		primary: { label: "访问网站", href: "https://dfacm.website/" },
+		primary: { label: "访问网站", href: "https://dfacm.xyz/" },
 	},
 ];
 

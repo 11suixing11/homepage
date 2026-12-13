@@ -14,6 +14,7 @@ const currentYear = new Date().getFullYear();
 		<a href={ownerConfig.githubUrl} rel="me">GitHub</a>
 		<a href={url("rss.xml")} data-no-swup>RSS</a>
 		<a href={url("sitemap-index.xml")} data-no-swup>Sitemap</a>
+		<a href="#top" class="footer-top">回到顶部 ↑</a>
 	</nav>
 </footer>
 
@@ -33,4 +34,10 @@ const currentYear = new Date().getFullYear();
 	.footer-credit { margin-top: 0.3rem; font-size: 0.8rem; }
 	.site-footer nav { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; }
 	.site-footer a:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 0.25em; }
+	@media (min-width: 960px) { .footer-top { display: none; } }
+	@media (max-width: 560px) {
+		.site-footer { flex-direction: column-reverse; align-items: stretch; }
+		.site-footer nav { justify-content: space-between; gap: .6rem; }
+		.site-footer > div { display: flex; align-items: baseline; justify-content: space-between; }
+	}
 </style>

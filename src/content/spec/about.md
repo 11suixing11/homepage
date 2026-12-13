@@ -1,13 +1,15 @@
-我做的项目从具体的需求出发。比如把课程平台的待办整理到本地，用浏览器画一张能离线保存的白板，或者给算法练习加一条能回顾错题的路线。
+我用 C++ 写题，也给 [d&f 算法网](https://dfacm.xyz/) 写插件。这里记下做项目时遇到的问题，方便以后翻回来查。
 
-## 我在写什么
+## 课余写的小工具
 
-这里的文章记录实现过程中的决定：数据放在哪里，读取失败怎样反馈，以及做完之后如何验证。想先体验产品，可以从[项目页](../projects/)找到演示、发布包和源码。想了解实现过程，可以从[文章归档](../archive/)按主题找笔记。
+学习通里没有作业，雨课堂里可不一定。我把几个平台的待办放进了[同一张清单](https://github.com/11suixing11/study-task-hub/releases)。写到同步那一块，才发现「没作业」和「没读到作业」得分开处理。我把原因写在了[这篇笔记](../posts/study-task-hub-sync/)里。
+
+想画一棵树、推一遍算法时，我会打开自己写的白板 [MindNotes Pro](https://11suixing11.github.io/mindnotes-pro/)。[首页](../)那台电脑也能画。试着给屏幕上的树添一片叶子，看看最长的路径会不会变。
 
 ## 交流
 
-功能建议、使用问题和错误报告适合发到对应仓库的 Issues。报告错误时，可以附上复现步骤、预期结果和运行环境。
+遇到 bug 或者有想加的功能，可以从[项目页](../projects/)找到对应的仓库，给我提个 Issue。能附上复现步骤和运行环境就更好了。
 
 ## 关于本站
 
-本站使用 Astro 构建，基于 Fuwari，部署在 GitHub Pages。欢迎订阅 [RSS](../rss.xml) 或查看[博客源码](https://github.com/11suixing11/homepage)。
+博客用 Astro 和 Fuwari 搭在 GitHub Pages 上。[建站日志](../posts/how-this-blog-is-built/)记录了最早的几个版本。可以翻翻[文章归档](../archive/)，也可以订阅 [RSS](../rss.xml) 或看看[博客源码](https://github.com/11suixing11/homepage)。

@@ -1,4 +1,19 @@
 .custom-md {
+    color: var(--site-body);
+    font-size: clamp(1rem, 1.4vw, 1.0625rem);
+    line-height: 1.95;
+    overflow-wrap: anywhere;
+    --tw-prose-headings: var(--site-ink);
+    --tw-prose-bold: var(--site-ink);
+    --tw-prose-quotes: var(--site-body);
+    --tw-prose-th-borders: var(--site-border);
+    --tw-prose-td-borders: var(--site-border);
+
+    h2 { font-size: 1.35em; line-height: 1.55; margin: 1.9em 0 .65em; }
+    h3 { font-size: 1.15em; line-height: 1.55; }
+    p { margin-block: 1.05em; }
+    table { display: block; width: fit-content; max-width: 100%; overflow-x: auto; }
+
     h1 {
         @apply text-3xl;
     }
@@ -24,12 +39,11 @@
         underline decoration-[var(--link-underline)] decoration-1 decoration-dashed underline-offset-4;
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
-        display: inline-block;
+        display: inline;
     
         &:hover, &:active {
             @apply decoration-transparent;
             background: var(--btn-plain-bg-hover);
-            border-bottom: 1px dashed var(--link-hover);
             text-decoration: none;
         }
     }
@@ -68,8 +82,11 @@
     .copy-btn.success {
         @apply bg-[oklch(0.75_0.14_var(--hue))] dark:bg-[oklch(0.75_0.14_var(--hue))];
     }
-    .frame:hover .copy-btn {
+    .frame:hover .copy-btn, .copy-btn:focus-visible {
         opacity: 1;
+    }
+    @media (hover: none) {
+        .copy-btn { opacity: 1; }
     }
 
     .copy-btn-icon {

@@ -17,26 +17,21 @@ const { Content } = await render(aboutPost);
 		<header class="site-heading about-heading">
 			<Image src={avatar} width={88} height={88} alt="" class="about-avatar" />
 			<div>
-				<h1>关于 {ownerConfig.name}</h1>
+				<h1>你好，我是 {ownerConfig.name}</h1>
 				<a class="site-text-link" href={ownerConfig.githubUrl} rel="me">
 					<Icon name="fa6-brands:github" aria-hidden="true" /> @{ownerConfig.handle}
 				</a>
 			</div>
 		</header>
 
-		<div class="site-card about-body">
-			<Markdown>
-				<p>{ownerConfig.bio}。</p>
-				<Content />
-			</Markdown>
-		</div>
+		<Markdown><Content /></Markdown>
 	</div>
 </MainGridLayout>
 
 <style>
-	.about-wrap { max-width: 52rem; margin-inline: auto; }
-	.about-heading { display: flex; align-items: center; gap: 1.25rem; }
-	.about-avatar { flex: none; width: clamp(4rem, 10vw, 5.5rem); height: auto; border: 1px solid var(--site-border); border-radius: 1rem; }
+	.about-wrap { max-width: 43.5rem; margin-inline: auto; }
+	.about-heading { display: flex; align-items: center; gap: 1.25rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--site-border); }
+	.about-heading h1 { font-size: clamp(1.4rem, 4.5vw, 2rem); }
+	.about-avatar { flex: none; width: clamp(4rem, 10vw, 5.5rem); height: auto; border-radius: 50%; }
 	.about-heading a { margin-top: 0.5rem; }
-	.about-body { padding: clamp(1.25rem, 4vw, 3rem); }
 </style>

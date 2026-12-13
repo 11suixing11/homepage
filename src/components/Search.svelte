@@ -108,9 +108,9 @@
 		border-radius: 1.1rem;
 		background: var(--card-bg);
 		color: var(--site-ink);
-		box-shadow: 0 1rem 3rem #10181145;
+		box-shadow: 0 1rem 3rem #14183245;
 	}
-	.site-search::backdrop { background: #111c15b0; }
+	.site-search::backdrop { background: #10142dab; }
 	.search-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; }
 	.search-heading h2 { font-size: 1.25rem; font-weight: 700; }
 	.site-search input { width: 100%; min-height: 2.75rem; border: 1px solid var(--site-border); border-radius: 0.55rem; background: var(--page-bg); padding: 0.6rem 0.75rem; }
