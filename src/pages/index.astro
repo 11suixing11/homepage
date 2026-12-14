@@ -6,92 +6,317 @@ import Desk from "../components/Desk.svelte";
 import PixelIcon from "../components/PixelIcon.astro";
 import { ownerConfig } from "../config";
 import { PAGE_SIZE } from "../constants/constants";
-import { featuredProjects } from "../content/portfolio";
+import { featuredProjects, upstreamWork } from "../content/portfolio";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { getSortedPostsList } from "../utils/content-utils";
 import { formatDateToYYYYMMDD } from "../utils/date-utils";
-import { getCategoryUrl, getPostUrlBySlug, url } from "../utils/url-utils";
+import { getCategoryUrl, getPostUrlBySlug, getTagUrl, url } from "../utils/url-utils";
 
-const latest = (await getSortedPostsList()).slice(0, PAGE_SIZE);
+const posts = await getSortedPostsList();
+const latest = posts.slice(0, PAGE_SIZE);
+const stats = [
+	{ value: String(posts.length).padStart(2, "0"), label: "篇工程笔记", detail: "把踩过的坑留下来" },
+	{ value: String(featuredProjects.length).padStart(2, "0"), label: "个长期项目", detail: "工具、白板和评测" },
+	{ value: String(upstreamWork.length).padStart(2, "0"), label: "个上游 PR", detail: "把修复送回社区" },
+];
+const focus = [
+	{
+		icon: "terminal" as const,
+		title: "算法训练",
+		detail: "维护 d&f 算法网，把练题路线、评测和复盘串起来。",
+		href: getPostUrlBySlug("dfacm-training"),
+		link: "读训练笔记",
+	},
+	{
+		icon: "calendar" as const,
+		title: "本地工具",
+		detail: "让作业清单和临时白板打开就能用，数据尽量留在本地。",
+		href: getPostUrlBySlug("study-task-hub-sync"),
+		link: "看同步细节",
+	},
+	{
+		icon: "board" as const,
+		title: "开源维护",
+		detail: "修小问题、补边界和无障碍体验，再把改动写成可复用的经验。",
+		href: url("/projects/"),
+		link: "查看贡献",
+	},
+] as const;
 ---
 
 <MainGridLayout>
 	<Desk client:load src={url("/after-class.svg")} />
+	<div class="desk-caption">
+		<div><strong>晚自习工作台</strong><span>写代码、画草图，也给猫留一个位置。</span></div>
+		<span class="desk-hint">点击电脑可以画画 · 点击台灯切换明暗</span>
+	</div>
+
+	<section class="welcome" aria-labelledby="welcome-title">
+		<div class="welcome-copy">
+			<p class="eyebrow">CORE / WORKBENCH</p>
+			<h1 id="welcome-title">把问题做成工具，<span>把过程写下来。</span></h1>
+			<p class="welcome-summary">
+				你好，我是 {ownerConfig.name}。平时用 C++ 写题，也做一些能解决具体麻烦的小工具。这里放项目进度、技术取舍，以及那些后来终于弄明白的细节。
+			</p>
+			<div class="welcome-links">
+				<a class="welcome-button" href={url("/about/")}>认识我 <Icon name="fa6-solid:arrow-right" aria-hidden="true" /></a>
+				<a class="site-muted-link" href={ownerConfig.githubUrl} rel="me">GitHub <Icon name="fa6-solid:arrow-up-right-from-square" aria-hidden="true" /></a>
+			</div>
+		</div>
+		<div class="now-card">
+			<div class="now-heading"><span class="live-dot" aria-hidden="true"></span><span>最近在做</span><span class="now-year">2026</span></div>
+			<h2>把零散的需求，变成真正能用的东西。</h2>
+			<ul>
+				<li><span>01</span><div><strong>训练站</strong><p>让练习、评测和错题复盘连成一条路。</p></div></li>
+				<li><span>02</span><div><strong>本地工具</strong><p>减少重复切换，把任务和想法放在手边。</p></div></li>
+				<li><span>03</span><div><strong>写作与维护</strong><p>把实现过程留下来，方便下一次少走弯路。</p></div></li>
+			</ul>
+		</div>
+	</section>
+
+	<ul class="stats-strip" aria-label="站点概览">
+		{stats.map((stat) => (
+			<li><strong>{stat.value}</strong><div><span>{stat.label}</span><small>{stat.detail}</small></div></li>
+		))}
+	</ul>
+
 	<div class="site-columns notebook">
 		<section id="writing" aria-labelledby="latest-title">
 			<div class="site-section-heading">
-				<h1 id="latest-title"><PixelIcon name="notebook" />最近写的</h1>
+				<div><p class="section-kicker">NOTES / RECENTLY</p><h2 id="latest-title"><PixelIcon name="notebook" />最近写的</h2></div>
 				<a class="site-muted-link" href={url("/archive/")}>全部文章 <Icon name="fa6-solid:arrow-right" aria-hidden="true" /></a>
 			</div>
-			{latest.map(({ slug, data }) => (
-				<article class="entry">
-					<div class="byline">
-						<time datetime={formatDateToYYYYMMDD(data.published)}>{formatDateToYYYYMMDD(data.published)}</time>
-						<a href={getCategoryUrl(data.category)}>{data.category || "未分类"}</a>
-					</div>
-					<h2><a href={getPostUrlBySlug(slug)}>{data.title}</a></h2>
-					{data.description && <p>{data.description}</p>}
-				</article>
-			))}
+			<p class="section-lead">项目做完只是一个节点，写下来才方便以后重新理解它。</p>
+			<div class="entries">
+				{latest.map(({ slug, data }, index) => (
+					<article class:list={["entry", { "entry-featured": index === 0 }]}>
+						<div class="entry-head">
+							<span class="entry-index">{String(index + 1).padStart(2, "0")}</span>
+							<time datetime={formatDateToYYYYMMDD(data.published)}>{formatDateToYYYYMMDD(data.published)}</time>
+							<a class="entry-category" href={getCategoryUrl(data.category)}>{data.category || "未分类"}</a>
+						</div>
+						<h3><a href={getPostUrlBySlug(slug)}>{data.title}</a></h3>
+						{data.description && <p class="entry-description">{data.description}</p>}
+						<div class="entry-footer">
+							<div class="tag-list">
+								{data.tags.slice(0, 3).map((tag) => <a href={getTagUrl(tag)}>#{tag}</a>)}
+							</div>
+							<a class="entry-open" href={getPostUrlBySlug(slug)}>打开笔记 <Icon name="fa6-solid:arrow-right" aria-hidden="true" /></a>
+						</div>
+					</article>
+				))}
+			</div>
 		</section>
+
 		<aside aria-label="关于作者和项目">
-			<section class="profile">
+			<section class="site-panel profile">
 				<a href={url("/about/")} class="author">
 					<Image src={avatar} width={112} height={112} alt="" />
 					<div><h2>你好，我是 {ownerConfig.name}</h2><span>@{ownerConfig.handle}</span></div>
 				</a>
-				<p>平时用 C++ 写题，偶尔也给自己写点小工具。猫在睡觉，我在改 bug。</p>
+				<p>喜欢把复杂问题拆成小步骤，也喜欢在问题解决之后回头整理一遍。猫在睡觉，我在改 bug。</p>
+				<div class="profile-status"><span class="live-dot" aria-hidden="true"></span>持续更新中</div>
 				<div class="contact">
 					<a class="site-text-link" href={ownerConfig.githubUrl} rel="me"><Icon name="fa6-brands:github" aria-hidden="true" />GitHub</a>
 					<a class="site-text-link" href={url("/rss.xml")} data-no-swup><Icon name="fa6-solid:rss" aria-hidden="true" />订阅 RSS</a>
 				</div>
 			</section>
-			<section id="projects" aria-labelledby="projects-title">
-				<h2 id="projects-title">我的项目</h2>
+
+			<section class="site-panel focus-panel" aria-labelledby="focus-title">
+				<div class="panel-heading"><h2 id="focus-title">正在折腾</h2><span>NOW</span></div>
+				<ul class="focus-list">
+					{focus.map((item) => (
+						<li>
+							<PixelIcon name={item.icon} />
+							<div><strong>{item.title}</strong><p>{item.detail}</p><a href={item.href}>{item.link} <Icon name="fa6-solid:arrow-right" aria-hidden="true" /></a></div>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<section id="projects" class="site-panel project-panel" aria-labelledby="projects-title">
+				<div class="panel-heading"><h2 id="projects-title">我的项目</h2><span>{String(featuredProjects.length).padStart(2, "0")}</span></div>
 				<ul>
 					{featuredProjects.map((project) => (
-						<li><a href={project.primary.href}>
-							<PixelIcon name={project.pixel} />{project.name}
-							<Icon name="fa6-solid:arrow-up-right-from-square" aria-hidden="true" />
-						</a></li>
+						<li><a href={project.primary.href}><PixelIcon name={project.pixel} /><span><strong>{project.name}</strong><small>{project.stack.join(" · ")}</small></span><Icon name="fa6-solid:arrow-up-right-from-square" aria-hidden="true" /></a></li>
 					))}
 				</ul>
 				<a class="site-muted-link" href={url("/projects/")}>更多项目与贡献 <Icon name="fa6-solid:arrow-right" aria-hidden="true" /></a>
 			</section>
 		</aside>
 	</div>
+
+	<section class="method-section" aria-labelledby="method-title">
+		<div class="method-intro">
+			<p class="section-kicker">HOW I BUILD</p>
+			<h2 id="method-title">我喜欢这样做项目</h2>
+			<p>先把边界说清楚，再把能验证的部分做出来。功能可以慢慢长，记录最好从第一天就开始。</p>
+		</div>
+		<ol class="method-list">
+			<li><span>01</span><div><h3>先找到真实的麻烦</h3><p>从一次次重复操作、看不懂的状态和容易忘记的细节开始。</p></div></li>
+			<li><span>02</span><div><h3>做一个够小的工具</h3><p>先解决当前场景，保留清楚的边界，再决定要不要继续扩展。</p></div></li>
+			<li><span>03</span><div><h3>把取舍留下来</h3><p>记录为什么这样设计，也记录哪些事情暂时没有做。</p></div></li>
+		</ol>
+	</section>
+
+	<section class="explore-section" aria-labelledby="explore-title">
+		<div><p class="section-kicker">KEEP EXPLORING</p><h2 id="explore-title">想继续逛的话</h2></div>
+		<nav class="explore-links" aria-label="站点入口">
+			<a href={url("/archive/")}><span>文章归档</span><small>按年份和标签找笔记</small><Icon name="fa6-solid:arrow-right" aria-hidden="true" /></a>
+			<a href={url("/projects/")}><span>项目与贡献</span><small>看看我在维护什么</small><Icon name="fa6-solid:arrow-right" aria-hidden="true" /></a>
+			<a href={url("/about/")}><span>关于这里</span><small>博客是怎样搭起来的</small><Icon name="fa6-solid:arrow-right" aria-hidden="true" /></a>
+		</nav>
+	</section>
 </MainGridLayout>
 
 <style>
-	.notebook { margin-top: clamp(1.75rem, 3.6vw, 2.65rem); }
-	.entry { position: relative; padding-block: clamp(1.2rem, 2.6vw, 1.65rem); border-bottom: 1px solid var(--site-border); }
-	.entry:last-child { padding-bottom: 0; border-bottom: none; }
-	.byline { display: flex; gap: .7rem; align-items: center; color: var(--site-muted); font-size: .8125rem; }
-	.byline time { font: .8rem/1.5 var(--site-mono); }
-	.byline a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: .7rem; color: var(--primary); }
-	.byline a::before { content: ""; background: var(--site-gold); width: 4px; height: 4px; }
-	.byline a:hover { text-decoration: underline; text-underline-offset: .25em; }
-	.entry h2 { font-weight: 700; font-size: clamp(1.125rem, 2.3vw, 1.305rem); line-height: 1.5; margin: .36rem 0; }
-	.entry h2 a::after { content: ""; position: absolute; inset: 0; }
-	.entry h2 a:is(:focus-visible, :hover), .author:hover h2, #projects li a:hover { color: var(--primary); }
-	.entry p, .profile p { color: var(--site-muted); font-size: .9375rem; line-height: 1.8; }
-	.author { display: flex; align-items: center; gap: .85rem; width: max-content; }
-	.author img { width: 3.5rem; height: 3.5rem; border-radius: 50%; }
-	aside h2 { font-size: 1.0625rem; font-weight: 700; }
-	.author span { font: .8rem/1.5 var(--site-mono); color: var(--site-muted); }
-	.profile p { margin: 1rem 0 .9rem; color: var(--site-body); }
-	.contact { display: flex; gap: 1.4rem; }
-	#projects { margin-top: 2rem; padding-top: 1.6rem; border-top: 1px solid var(--site-border); }
-	#projects ul { margin: .6rem 0 .8rem; }
-	#projects li a { display: flex; align-items: center; gap: .75rem; padding: .6rem 0; font-weight: 500; font-size: .9375rem; }
-	#projects li :global(svg:last-child) { font-size: .7rem; margin-left: auto; color: var(--site-muted); }
-	@media (min-width: 650px) and (max-width: 959px) {
-		aside { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; padding-top: 2rem; border-top: 1px solid var(--site-border); }
-		#projects { margin: 0; padding: 0; border: none; }
+	.desk-caption {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: .75rem .2rem 0;
+		color: var(--site-muted);
+		font-size: .82rem;
 	}
-	@media (max-width: 649px) {
-		aside { border-top: 1px solid var(--site-border); padding-top: 1.75rem; }
-		.notebook { gap: 1.5rem; }
-		.entry p { font-size: .9rem; }
+	.desk-caption div { display: flex; align-items: baseline; flex-wrap: wrap; gap: .7rem; }
+	.desk-caption strong { color: var(--site-ink); font-size: .9rem; }
+	.desk-hint { font: .72rem/1.5 var(--site-mono); }
+
+	.welcome {
+		display: grid;
+		grid-template-columns: minmax(0, 1.08fr) minmax(18rem, .92fr);
+		gap: clamp(1.25rem, 4vw, 3.75rem);
+		margin-top: clamp(1.5rem, 3.4vw, 2.5rem);
+		padding: clamp(1.35rem, 3vw, 2.25rem);
+		border: 1px solid var(--site-border);
+		border-radius: .9rem;
+		background: var(--card-bg);
+		box-shadow: 0 .8rem 2rem color-mix(in srgb, var(--site-ink) 5%, transparent);
+	}
+	.eyebrow, .section-kicker { color: var(--primary); font: .7rem/1.4 var(--site-mono); letter-spacing: .11em; }
+	.welcome h1 { max-width: 38rem; margin: .7rem 0 .9rem; font-size: clamp(2rem, 4.1vw, 3.5rem); font-weight: 800; letter-spacing: -.055em; line-height: 1.12; }
+	.welcome h1 span { color: var(--primary); }
+	.welcome-summary { max-width: 38rem; color: var(--site-muted); font-size: .98rem; line-height: 1.9; }
+	.welcome-links { display: flex; align-items: center; flex-wrap: wrap; gap: 1.15rem; margin-top: 1.25rem; }
+	.welcome-button { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.65rem; padding: .45rem .95rem; border: 1px solid var(--primary); border-radius: .45rem; background: var(--primary); color: var(--card-bg); font-size: .9rem; font-weight: 700; }
+	.welcome-button:hover { filter: brightness(1.08); }
+	.welcome-button svg { font-size: .72rem; }
+
+	.now-card { padding: 1.1rem 1.2rem; border: 1px solid var(--site-border); border-radius: .65rem; background: var(--site-hover); }
+	.now-heading { display: flex; align-items: center; gap: .45rem; color: var(--site-muted); font: .73rem/1.4 var(--site-mono); }
+	.live-dot { display: inline-block; width: .45rem; height: .45rem; border-radius: 50%; background: #37a878; box-shadow: 0 0 0 .2rem color-mix(in srgb, #37a878 15%, transparent); }
+	.now-year { margin-left: auto; color: var(--primary); }
+	.now-card h2 { margin: .8rem 0 1rem; font-size: 1.12rem; line-height: 1.55; }
+	.now-card li { display: grid; grid-template-columns: 1.7rem 1fr; gap: .55rem; padding: .7rem 0; border-top: 1px solid var(--site-border); }
+	.now-card li > span { color: var(--primary); font: .75rem/1.6 var(--site-mono); }
+	.now-card strong { font-size: .87rem; }
+	.now-card p { margin-top: .18rem; color: var(--site-muted); font-size: .8rem; line-height: 1.65; }
+
+	.stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 1rem; border: 1px solid var(--site-border); border-radius: .65rem; background: var(--card-bg); }
+	.stats-strip li { display: flex; align-items: center; gap: .8rem; padding: .95rem 1.05rem; }
+	.stats-strip li + li { border-left: 1px solid var(--site-border); }
+	.stats-strip strong { color: var(--primary); font: 700 1.55rem/1 var(--site-mono); }
+	.stats-strip span, .stats-strip small { display: block; }
+	.stats-strip span { font-size: .82rem; font-weight: 700; }
+	.stats-strip small { margin-top: .2rem; color: var(--site-muted); font-size: .72rem; }
+
+	.notebook { margin-top: clamp(2rem, 4.5vw, 3.5rem); }
+	.section-kicker { margin-bottom: .35rem; }
+	.section-lead { margin: 1rem 0 .15rem; color: var(--site-muted); font-size: .9rem; line-height: 1.7; }
+	.entries { margin-top: .65rem; }
+	.entry { position: relative; padding: 1.3rem .2rem; border-bottom: 1px solid var(--site-border); }
+	.entry-featured { margin-bottom: .2rem; padding: 1.25rem; border: 1px solid var(--site-border); border-radius: .7rem; background: var(--card-bg); box-shadow: 0 .55rem 1.4rem color-mix(in srgb, var(--site-ink) 4%, transparent); }
+	.entry-head { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .7rem; color: var(--site-muted); font-size: .78rem; }
+	.entry-index { color: var(--primary); font: .75rem var(--site-mono); }
+	.entry-head time { font: .78rem/1.5 var(--site-mono); }
+	.entry-category { display: inline-flex; align-items: center; gap: .55rem; color: var(--primary); }
+	.entry-category::before { content: ""; width: 4px; height: 4px; background: var(--site-gold); }
+	.entry-category:hover { text-decoration: underline; text-underline-offset: .22em; }
+	.entry h3 { margin: .4rem 0 .28rem; font-size: clamp(1.08rem, 2.25vw, 1.32rem); font-weight: 700; line-height: 1.5; }
+	.entry h3 a:hover { color: var(--primary); }
+	.entry-description { max-width: 44rem; color: var(--site-muted); font-size: .9rem; line-height: 1.8; }
+	.entry-footer { display: flex; align-items: center; justify-content: space-between; gap: .7rem; margin-top: .85rem; }
+	.tag-list { display: flex; flex-wrap: wrap; gap: .35rem .6rem; }
+	.tag-list a { color: var(--site-muted); font: .7rem/1.5 var(--site-mono); }
+	.tag-list a:hover { color: var(--primary); }
+	.entry-open { display: inline-flex; align-items: center; gap: .4rem; color: var(--primary); font-size: .78rem; font-weight: 600; white-space: nowrap; }
+	.entry-open svg { font-size: .7rem; }
+
+	aside { display: flex; flex-direction: column; gap: 1rem; }
+	.site-panel { padding: 1.2rem; border: 1px solid var(--site-border); border-radius: .7rem; background: var(--card-bg); }
+	.author { display: flex; align-items: center; gap: .8rem; }
+	.author img { width: 3.5rem; height: 3.5rem; border-radius: 50%; }
+	.author h2 { font-size: 1.03rem; font-weight: 700; }
+	.author:hover h2 { color: var(--primary); }
+	.author span { color: var(--site-muted); font: .75rem/1.5 var(--site-mono); }
+	.profile p { margin: .95rem 0 .8rem; color: var(--site-muted); font-size: .88rem; line-height: 1.8; }
+	.profile-status { display: flex; align-items: center; gap: .5rem; color: var(--site-muted); font-size: .76rem; }
+	.contact { display: flex; flex-wrap: wrap; gap: 1.1rem; margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--site-border); }
+	.panel-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .7rem; }
+	.panel-heading h2 { font-size: 1.05rem; font-weight: 700; }
+	.panel-heading > span { color: var(--primary); font: .7rem var(--site-mono); }
+	.focus-list { margin-top: .65rem; }
+	.focus-list li { display: grid; grid-template-columns: 1.8rem 1fr; gap: .7rem; padding: .8rem 0; border-top: 1px solid var(--site-border); }
+	.focus-list :global(.pixel-icon) { width: 1.55rem; height: 1.55rem; }
+	.focus-list strong { font-size: .87rem; }
+	.focus-list p { margin-top: .2rem; color: var(--site-muted); font-size: .78rem; line-height: 1.65; }
+	.focus-list a { display: inline-flex; align-items: center; gap: .35rem; margin-top: .3rem; color: var(--primary); font-size: .76rem; }
+	.focus-list a:hover { text-decoration: underline; text-underline-offset: .2em; }
+	.focus-list a svg { font-size: .64rem; }
+	.project-panel ul { margin: .55rem 0 .75rem; }
+	.project-panel li + li { border-top: 1px solid var(--site-border); }
+	.project-panel li a { display: flex; align-items: center; gap: .7rem; padding: .7rem 0; }
+	.project-panel li a:hover strong { color: var(--primary); }
+	.project-panel :global(.pixel-icon) { width: 1.65rem; height: 1.65rem; }
+	.project-panel li span { min-width: 0; }
+	.project-panel strong, .project-panel small { display: block; }
+	.project-panel strong { font-size: .86rem; font-weight: 600; }
+	.project-panel small { margin-top: .12rem; overflow: hidden; color: var(--site-muted); font: .67rem/1.4 var(--site-mono); text-overflow: ellipsis; white-space: nowrap; }
+	.project-panel li a > :global(svg:last-child) { width: .7rem; margin-left: auto; color: var(--site-muted); font-size: .7rem; }
+
+	.method-section { display: grid; grid-template-columns: minmax(13rem, .72fr) minmax(0, 1.28fr); gap: clamp(1.5rem, 5vw, 4rem); margin-top: clamp(3rem, 6vw, 5rem); padding: clamp(1.35rem, 3vw, 2.3rem) 0; border-top: 1px solid var(--site-border); border-bottom: 1px solid var(--site-border); }
+	.method-intro h2, .explore-section h2 { margin-top: .45rem; font-size: clamp(1.3rem, 2.7vw, 1.7rem); font-weight: 700; letter-spacing: -.03em; }
+	.method-intro > p:last-child { margin-top: .7rem; color: var(--site-muted); font-size: .88rem; line-height: 1.8; }
+	.method-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+	.method-list li { padding: .15rem 0 0 .9rem; border-left: 2px solid var(--site-gold); }
+	.method-list li > span { color: var(--primary); font: .72rem var(--site-mono); }
+	.method-list h3 { margin-top: .45rem; font-size: .92rem; line-height: 1.5; }
+	.method-list p { margin-top: .35rem; color: var(--site-muted); font-size: .78rem; line-height: 1.7; }
+
+	.explore-section { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
+	.explore-links { display: grid; grid-template-columns: repeat(3, minmax(8rem, 1fr)); gap: .6rem; flex: 1; max-width: 42rem; }
+	.explore-links a { position: relative; display: flex; flex-direction: column; min-height: 5.3rem; padding: .8rem .9rem; border: 1px solid var(--site-border); border-radius: .55rem; background: var(--card-bg); }
+	.explore-links a:hover { border-color: var(--primary); background: var(--site-hover); }
+	.explore-links span { font-size: .86rem; font-weight: 700; }
+	.explore-links small { margin-top: .25rem; color: var(--site-muted); font-size: .72rem; line-height: 1.45; }
+	.explore-links svg { position: absolute; right: .8rem; bottom: .8rem; color: var(--primary); font-size: .7rem; }
+
+	@media (min-width: 650px) and (max-width: 959px) {
+		aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; padding-top: 1.5rem; border-top: 1px solid var(--site-border); }
+		.project-panel { grid-column: 1 / -1; }
+	}
+	@media (max-width: 760px) {
+		.welcome { grid-template-columns: minmax(0, 1fr); }
+		.method-section { grid-template-columns: minmax(0, 1fr); }
+		.method-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		.explore-section { align-items: stretch; flex-direction: column; gap: 1rem; }
+		.explore-links { max-width: none; }
+	}
+	@media (max-width: 590px) {
+		.desk-caption { align-items: flex-start; flex-direction: column; gap: .3rem; }
+		.desk-hint { font-size: .67rem; }
+		.welcome { margin-top: 1.25rem; padding: 1.1rem; }
+		.welcome h1 { font-size: clamp(1.9rem, 9.5vw, 2.8rem); }
+		.welcome-summary { font-size: .9rem; }
+		.stats-strip { grid-template-columns: 1fr; }
+		.stats-strip li { padding: .75rem .9rem; }
+		.stats-strip li + li { border-top: 1px solid var(--site-border); border-left: 0; }
+		.notebook { gap: 1.6rem; }
+		.entry { padding-block: 1.1rem; }
+		.entry-featured { padding: 1rem; }
+		.entry-footer { align-items: flex-start; flex-direction: column; }
+		.method-list { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+		.explore-links { grid-template-columns: minmax(0, 1fr); }
 	}
 </style>
